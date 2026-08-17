@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050510">
+<title>Planet X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="common.js"></script>
+<div class="app">
+<header class="top-header">
+  <div class="logo">PLANET <span>X</span></div>
+  <div class="header-actions">
+    <button class="icon-btn search-btn" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="icon-btn message-btn" aria-label="الرسائل"><i class="fa-regular fa-comment-dots"></i></button>
+    <button class="icon-btn menu-btn" aria-label="القائمة"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</header>
+
+<main class="main-content">
+  <section class="welcome-section">
+    <div class="welcome-avatar"><img id="welcomeAvatar" src="https://i.pravatar.cc/200?img=12" alt="الصورة الشخصية"></div>
+    <div class="welcome-text">
+      <h1>مرحباً، <span id="welcomeName">بك</span> <span class="wave">👋</span></h1>
+      <p>شارك أفكارك وتواصل مع مجتمع Planet X.</p>
+    </div>
+  </section>
+
+  <section class="stories-section">
+    <div class="stories" id="friendsRow">
+      <div class="story" id="createStory">
+        <div class="story-image create-story-image"><i class="fa-solid fa-plus"></i></div>
+        <span>إضافة صديق</span>
+      </div>
+      <!-- أصدقاء حقيقيون تُضاف هنا عبر JS -->
+    </div>
+  </section>
+
+  <section class="create-post-card">
+    <div class="create-post-top">
+      <img class="small-avatar" id="createAvatar" src="https://i.pravatar.cc/100?img=12" alt="">
+      <button class="post-input" id="postInput">ماذا يحدث في عالمك اليوم؟</button>
+      <button class="create-post-btn" id="createPostButton" aria-label="إنشاء منشور"><i class="fa-solid fa-plus"></i></button>
+    </div>
+  </section>
+
+  <div class="friend-requests-banner" id="friendRequestsBanner" hidden>
+    <i class="fa-solid fa-user-plus"></i>
+    <span id="friendRequestsText"></span>
+    <button id="friendRequestsOpen">عرض</button>
+  </div>
+
+  <section id="feed"><div class="empty-feed">جارٍ تحميل المنشورات...</div></section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-nav="home"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
+  <button class="nav-item" data-nav="groups"><i class="fa-solid fa-users"></i><span>المجموعات</span></button>
+  <button class="main-create-btn" id="mainCreateButton" aria-label="إنشاء منشور"><span><i class="fa-solid fa-plus"></i></span></button>
+  <button class="nav-item notification-nav" data-nav="notifications"><i class="fa-regular fa-bell"></i><span>الإشعارات</span><b class="nav-badge" id="navBadge" hidden>0</b></button>
+  <button class="nav-item" data-nav="profile"><i class="fa-regular fa-user"></i><span>الملف الشخصي</span></button>
+</nav>
+
+<!-- ===== Side Drawer ===== -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="side-drawer" id="sideDrawer">
+  <div class="drawer-header">
+    <img class="drawer-avatar" id="drawerAvatar" src="" alt="">
+    <div class="drawer-user">
+      <h3 id="drawerName"></h3>
+      <span id="drawerUsername"></span>
+    </div>
+    <button class="drawer-close" id="drawerClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <nav class="drawer-nav">
+    <a class="drawer-link" href="profile.html"><i class="fa-regular fa-user"></i><span>الملف الشخصي</span><i class="fa-solid fa-chevron-left arrow"></i></a>
+    <button class="drawer-link" data-drawer="groups"><i class="fa-solid fa-users"></i><span>المجموعات</span><i class="fa-solid fa-chevron-left arrow"></i></button>
+    <button class="drawer-link" data-drawer="notifications"><i class="fa-regular fa-bell"></i><span>الإشعارات</span><i class="fa-solid fa-chevron-left arrow"></i></button>
+    <a class="drawer-link" href="settings.html"><i class="fa-solid fa-gear"></i><span>الإعدادات</span><i class="fa-solid fa-chevron-left arrow"></i></a>
+  </nav>
+  <div class="drawer-footer">
+    <button class="drawer-link logout" id="drawerLogout"><i class="fa-solid fa-right-from-bracket"></i><span>تسجيل الخروج</span></button>
+  </div>
+</aside>
+
+<!-- ===== Search / Add Friends Modal ===== -->
+<div class="modal-overlay" id="searchModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>البحث عن أصدقاء</h3>
+      <button class="drawer-close" id="searchClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput" placeholder="ابحث بالاسم أو اسم المستخدم...">
+    </div>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+</div>
+
+<!-- ===== Friend Requests Modal ===== -->
+<div class="modal-overlay" id="requestsModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>طلبات الصداقة</h3>
+      <button class="drawer-close" id="requestsClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="requestsResults" class="search-results"></div>
+  </div>
+</div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

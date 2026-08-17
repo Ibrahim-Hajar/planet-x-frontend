@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050510">
+<title>محادثة - Planet X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="common.js"></script>
+<div class="app chat-app">
+
+<header class="sub-header chat-header">
+  <button class="icon-btn back-btn" id="backBtn"><i class="fa-solid fa-arrow-right"></i></button>
+  <div class="chat-header-user">
+    <img id="chatAvatar" src="https://i.pravatar.cc/100?img=1" alt="">
+    <h2 id="chatName">...</h2>
+  </div>
+  <span></span>
+</header>
+
+<main class="chat-messages" id="chatMessages">
+  <div class="empty-feed">جارٍ التحميل...</div>
+</main>
+
+<div class="chat-media-preview" id="mediaPreview" hidden>
+  <div class="media-preview-box">
+    <img id="mediaPreviewImg" hidden>
+    <video id="mediaPreviewVideo" hidden muted></video>
+    <button type="button" id="mediaPreviewRemove" aria-label="إزالة"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<form class="chat-input-bar" id="chatForm">
+  <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+  <button type="button" class="chat-attach-btn" id="attachBtn" aria-label="إرفاق"><i class="fa-solid fa-paperclip"></i></button>
+  <input type="text" id="chatInput" placeholder="اكتب رسالة..." maxlength="2000" autocomplete="off">
+  <button type="submit" class="chat-send-btn" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button>
+</form>
+
+</div>
+<script src="chat.js"></script>
+</body>
+</html>

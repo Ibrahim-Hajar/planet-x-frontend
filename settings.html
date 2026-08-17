@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050510">
+<title>الإعدادات - Planet X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="common.js"></script>
+<div class="app">
+
+<header class="sub-header">
+  <button class="icon-btn back-btn" id="backBtn"><i class="fa-solid fa-arrow-right"></i></button>
+  <h2>الإعدادات</h2>
+  <span></span>
+</header>
+
+<main class="main-content settings-page">
+
+  <section class="settings-block">
+    <h3>معلومات الحساب</h3>
+    <div class="settings-row">
+      <span>البريد الإلكتروني</span>
+      <b id="accountEmail">...</b>
+    </div>
+    <div class="settings-row">
+      <span>تاريخ الانضمام</span>
+      <b id="accountCreated">...</b>
+    </div>
+    <a href="profile.html" class="settings-row link-row">
+      <span>تعديل الملف الشخصي (الاسم، الصورة، النبذة)</span>
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+  </section>
+
+  <section class="settings-block">
+    <h3>تغيير كلمة المرور</h3>
+    <div class="input-group">
+      <label for="currentPassword">كلمة المرور الحالية</label>
+      <div class="input-wrapper"><i class="fa-solid fa-lock"></i><input type="password" id="currentPassword"></div>
+    </div>
+    <div class="input-group">
+      <label for="newPassword">كلمة المرور الجديدة</label>
+      <div class="input-wrapper"><i class="fa-solid fa-key"></i><input type="password" id="newPassword" minlength="8"></div>
+    </div>
+    <div class="input-group">
+      <label for="confirmNewPassword">تأكيد كلمة المرور الجديدة</label>
+      <div class="input-wrapper"><i class="fa-solid fa-shield-halved"></i><input type="password" id="confirmNewPassword" minlength="8"></div>
+    </div>
+    <button class="auth-submit" id="changePasswordBtn"><span>تغيير كلمة المرور</span><i class="fa-solid fa-check"></i></button>
+    <div id="passwordMessage" class="auth-message" hidden></div>
+  </section>
+
+  <section class="settings-block">
+    <button class="drawer-link logout settings-logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i><span>تسجيل الخروج</span></button>
+  </section>
+
+</main>
+</div>
+<script src="settings.js"></script>
+</body>
+</html>

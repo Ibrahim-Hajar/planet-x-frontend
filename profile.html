@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050510">
+<title>الملف الشخصي - Planet X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="common.js"></script>
+<div class="app">
+
+<header class="sub-header">
+  <button class="icon-btn back-btn" id="backBtn"><i class="fa-solid fa-arrow-right"></i></button>
+  <h2>الملف الشخصي</h2>
+  <button class="icon-btn edit-toggle-btn" id="editToggleBtn"><i class="fa-solid fa-pen"></i></button>
+</header>
+
+<main class="main-content profile-page">
+
+  <section class="profile-hero">
+    <div class="profile-avatar-wrap">
+      <img id="profileAvatar" src="https://i.pravatar.cc/200?img=12" alt="">
+      <button class="avatar-edit-btn" id="avatarEditBtn" hidden><i class="fa-solid fa-camera"></i></button>
+      <input type="file" id="avatarInput" accept="image/*" hidden>
+    </div>
+    <h1 id="profileFullName">...</h1>
+    <span id="profileUsername" class="profile-username">@...</span>
+    <p id="profileBio" class="profile-bio"></p>
+
+    <div class="profile-stats">
+      <div><b id="statPosts">0</b><span>منشور</span></div>
+      <div><b id="statFriends">0</b><span>صديق</span></div>
+    </div>
+  </section>
+
+  <!-- ===== فورم التعديل (مخفي افتراضيًا) ===== -->
+  <section class="edit-card" id="editCard" hidden>
+    <div class="input-group">
+      <label for="editFullName">الاسم الكامل</label>
+      <div class="input-wrapper"><i class="fa-regular fa-user"></i><input type="text" id="editFullName" maxlength="80"></div>
+    </div>
+    <div class="input-group">
+      <label for="editUsername">اسم المستخدم</label>
+      <div class="input-wrapper"><i class="fa-solid fa-at"></i><input type="text" id="editUsername" maxlength="30" pattern="[A-Za-z0-9_]+"></div>
+    </div>
+    <div class="input-group">
+      <label for="editBio">نبذة عنك</label>
+      <div class="input-wrapper textarea-wrapper"><textarea id="editBio" maxlength="200" rows="3" placeholder="اكتب نبذة قصيرة عنك..."></textarea></div>
+    </div>
+    <button class="auth-submit" id="saveProfileBtn"><span>حفظ التعديلات</span><i class="fa-solid fa-check"></i></button>
+    <div id="editMessage" class="auth-message" hidden></div>
+  </section>
+
+  <section class="profile-posts">
+    <h3>منشوراتي</h3>
+    <div id="profileFeed"><div class="empty-feed">جارٍ التحميل...</div></div>
+  </section>
+
+</main>
+</div>
+<script src="profile.js"></script>
+</body>
+</html>

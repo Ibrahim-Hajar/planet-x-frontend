@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#050510">
+<title>إنشاء حساب - Planet X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="common.js"></script>
+<div class="auth-page">
+<div class="auth-logo"><div class="logo">PLANET <span>X</span></div><p>انضم إلى Planet X وابدأ التواصل</p></div>
+<main class="auth-card">
+<div class="auth-title"><div class="auth-icon"><i class="fa-solid fa-user-plus"></i></div><h1>إنشاء حساب جديد</h1><p>أنشئ حسابك وابدأ التواصل مع الآخرين</p></div>
+<form id="registerForm">
+<div class="input-group"><label for="fullName">الاسم الكامل</label><div class="input-wrapper"><i class="fa-regular fa-user"></i><input type="text" id="fullName" name="fullName" placeholder="أدخل اسمك الكامل" autocomplete="name" maxlength="80" required></div></div>
+<div class="input-group"><label for="username">اسم المستخدم</label><div class="input-wrapper"><i class="fa-solid fa-at"></i><input type="text" id="username" name="username" placeholder="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" required></div></div>
+<div class="input-group"><label for="registerEmail">البريد الإلكتروني</label><div class="input-wrapper"><i class="fa-regular fa-envelope"></i><input type="email" id="registerEmail" name="email" placeholder="example@email.com" autocomplete="email" required></div></div>
+<div class="input-group"><label for="birthDate">تاريخ الميلاد</label><div class="input-wrapper"><i class="fa-regular fa-calendar"></i><input type="date" id="birthDate" name="birthDate" required></div></div>
+<div class="input-group"><label for="registerPassword">كلمة المرور</label><div class="input-wrapper"><i class="fa-solid fa-lock"></i><input type="password" id="registerPassword" name="password" placeholder="أنشئ كلمة مرور قوية" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" id="toggleRegisterPassword"><i class="fa-regular fa-eye"></i></button></div></div>
+<div class="input-group"><label for="confirmPassword">تأكيد كلمة المرور</label><div class="input-wrapper"><i class="fa-solid fa-shield-halved"></i><input type="password" id="confirmPassword" placeholder="أعد إدخال كلمة المرور" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" id="toggleConfirmPassword"><i class="fa-regular fa-eye"></i></button></div></div>
+<label class="remember-row terms-row"><input type="checkbox" id="acceptTerms" required><span class="custom-checkbox"></span><span>أوافق على <a href="#" class="terms-link">شروط الاستخدام</a> و <a href="#" class="terms-link">سياسة الخصوصية</a></span></label>
+<button type="submit" class="auth-submit" id="registerButton"><span>إنشاء الحساب</span><i class="fa-solid fa-arrow-left"></i></button>
+<div id="registerMessage" class="auth-message" hidden></div>
+</form>
+<div class="auth-register"><span>لديك حساب بالفعل؟</span><a href="login.html">تسجيل الدخول</a></div>
+</main>
+<footer class="auth-footer"><span>© 2026 Planet X</span></footer>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const $=id=>document.getElementById(id), form=$("registerForm"),msg=$("registerMessage"),btn=$("registerButton");
+
+ function message(t,type="info"){ msg.hidden=false; msg.textContent=t; msg.className="auth-message "+type; }
+
+ function toggle(input,button){
+   button.addEventListener("click",()=>{
+     const i=button.querySelector("i");
+     input.type=input.type==="password"?"text":"password";
+     i.classList.toggle("fa-eye"); i.classList.toggle("fa-eye-slash");
+   })
+ }
+ toggle($("registerPassword"),$("toggleRegisterPassword"));
+ toggle($("confirmPassword"),$("toggleConfirmPassword"));
+
+ form.addEventListener("submit",async e=>{
+   e.preventDefault();
+   if(!form.reportValidity())return;
+
+   const fullName=$("fullName").value.trim();
+   const username=$("username").value.trim();
+   const email=$("registerEmail").value.trim().toLowerCase();
+   const birthDate=$("birthDate").value;
+   const password=$("registerPassword").value;
+   const confirm=$("confirmPassword").value;
+
+   if(password!==confirm)return message("كلمتا المرور غير متطابقتين.","error");
+   if(!/^[A-Za-z0-9_]{3,30}$/.test(username))return message("اسم المستخدم يجب أن يحتوي على أحرف إنجليزية وأرقام و _ فقط.","error");
+
+   btn.disabled=true; btn.classList.add("loading");
+   try{
+     const data=await PlanetX.apiFetch("/api/register",{method:"POST",body:JSON.stringify({fullName,username,email,birthDate,password})});
+     PlanetX.setToken(data.token);
+     PlanetX.setUser(data.user);
+     message("✅ تم إنشاء الحساب بنجاح! جارٍ فتح Planet X...","success");
+     setTimeout(()=>location.href="index.html",900);
+   }catch(err){
+     message(err.message||"❌ تعذر الاتصال بالخادم.","error");
+   }finally{
+     btn.disabled=false; btn.classList.remove("loading");
+   }
+ });
+
+ document.querySelectorAll(".terms-link").forEach(a=>a.addEventListener("click",e=>{
+   e.preventDefault();
+   message("سيتم إضافة صفحات الشروط والخصوصية لاحقًا.","info");
+ }));
+});
+</script>
+</body>
+</html>
