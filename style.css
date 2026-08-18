@@ -11,6 +11,12 @@
   --line: rgba(255, 255, 255, .08);
   --nav-height: 78px;
 }
+/* ===== CRITICAL FIX: يجبر أي عنصر عليه hidden أن يختفي فعلاً،
+   بغض النظر عن أي display:flex/grid موروث من كلاسات أخرى ===== */
+[hidden] {
+  display: none !important;
+}
+
 
 * {
   margin: 0;
@@ -1353,4 +1359,143 @@ img.chat-bubble-media{ object-fit:cover; }
   .app {
     padding-bottom: calc(var(--nav-height) + 25px + env(safe-area-inset-bottom));
   }
+}
+
+/* ===== SPA additions ===== */
+
+.post-media {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  display: block;
+  margin-top: 4px;
+}
+
+.profile-action-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ===== Chat view inside SPA (replaces old .chat-app) ===== */
+.chat-view {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px - var(--nav-height));
+}
+
+.chat-view .chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ===== Composer modal ===== */
+.composer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.composer-body textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 14px;
+  resize: vertical;
+  border: 1px solid rgba(115, 103, 255, .16);
+  border-radius: 14px;
+  outline: none;
+  background: rgba(4, 6, 20, .72);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.composer-body textarea:focus {
+  border-color: #704cff;
+}
+
+.composer-feeling {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(139, 44, 255, .12);
+  color: #d9c7ff;
+  font-size: 13px;
+  width: fit-content;
+}
+
+.composer-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.composer-tools button {
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  color: #b7b7ca;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.composer-tools button:active {
+  background: rgba(115, 80, 255, .12);
+}
+
+.feeling-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feeling-option {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  color: #ededf5;
+  font-size: 13px;
+}
+
+.feeling-option:active {
+  background: rgba(115, 80, 255, .12);
+}
+
+.composer-media-preview {
+  position: relative;
+  width: 100%;
+  max-height: 260px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(115, 103, 255, .25);
+}
+
+.composer-media-preview img,
+.composer-media-preview video {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.composer-media-preview button {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
 }

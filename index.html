@@ -14,7 +14,9 @@
 <body>
 <script src="common.js"></script>
 <div class="app">
-<header class="top-header">
+
+<!-- ===== Header: الرئيسية ===== -->
+<header class="top-header" id="homeHeader">
   <div class="logo">PLANET <span>X</span></div>
   <div class="header-actions">
     <button class="icon-btn search-btn" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -23,40 +25,137 @@
   </div>
 </header>
 
-<main class="main-content">
-  <section class="welcome-section">
-    <div class="welcome-avatar"><img id="welcomeAvatar" src="https://i.pravatar.cc/200?img=12" alt="الصورة الشخصية"></div>
-    <div class="welcome-text">
-      <h1>مرحباً، <span id="welcomeName">بك</span> <span class="wave">👋</span></h1>
-      <p>شارك أفكارك وتواصل مع مجتمع Planet X.</p>
-    </div>
-  </section>
+<!-- ===== Header: صفحات فرعية (ملف شخصي/رسائل/محادثة) ===== -->
+<header class="sub-header" id="subHeader" hidden>
+  <button class="icon-btn back-btn" id="subBackBtn"><i class="fa-solid fa-arrow-right"></i></button>
+  <h2 id="subHeaderTitle">...</h2>
+  <button class="icon-btn edit-toggle-btn" id="subHeaderAction" hidden><i class="fa-solid fa-pen"></i></button>
+</header>
 
-  <section class="stories-section">
-    <div class="stories" id="friendsRow">
-      <div class="story" id="createStory">
-        <div class="story-image create-story-image"><i class="fa-solid fa-plus"></i></div>
-        <span>إضافة صديق</span>
-      </div>
-      <!-- أصدقاء حقيقيون تُضاف هنا عبر JS -->
-    </div>
-  </section>
-
-  <section class="create-post-card">
-    <div class="create-post-top">
-      <img class="small-avatar" id="createAvatar" src="https://i.pravatar.cc/100?img=12" alt="">
-      <button class="post-input" id="postInput">ماذا يحدث في عالمك اليوم؟</button>
-      <button class="create-post-btn" id="createPostButton" aria-label="إنشاء منشور"><i class="fa-solid fa-plus"></i></button>
-    </div>
-  </section>
-
-  <div class="friend-requests-banner" id="friendRequestsBanner" hidden>
-    <i class="fa-solid fa-user-plus"></i>
-    <span id="friendRequestsText"></span>
-    <button id="friendRequestsOpen">عرض</button>
+<!-- ===== Header: محادثة (فيها صورة واسم) ===== -->
+<header class="sub-header chat-header" id="chatHeader" hidden>
+  <button class="icon-btn back-btn" id="chatBackBtn"><i class="fa-solid fa-arrow-right"></i></button>
+  <div class="chat-header-user">
+    <img id="chatAvatar" src="https://i.pravatar.cc/100?img=1" alt="">
+    <h2 id="chatName">...</h2>
   </div>
+  <span></span>
+</header>
 
-  <section id="feed"><div class="empty-feed">جارٍ تحميل المنشورات...</div></section>
+<main id="viewport">
+
+  <!-- ============ VIEW: الرئيسية ============ -->
+  <section class="main-content" data-view="home">
+    <section class="welcome-section">
+      <div class="welcome-avatar"><img id="welcomeAvatar" src="https://i.pravatar.cc/200?img=12" alt="الصورة الشخصية"></div>
+      <div class="welcome-text">
+        <h1>مرحباً، <span id="welcomeName">بك</span> <span class="wave">👋</span></h1>
+        <p>شارك أفكارك وتواصل مع مجتمع Planet X.</p>
+      </div>
+    </section>
+
+    <section class="stories-section">
+      <div class="stories" id="friendsRow">
+        <div class="story" id="createStory">
+          <div class="story-image create-story-image"><i class="fa-solid fa-plus"></i></div>
+          <span>إضافة صديق</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="create-post-card">
+      <div class="create-post-top">
+        <img class="small-avatar" id="createAvatar" src="https://i.pravatar.cc/100?img=12" alt="">
+        <button class="post-input" id="postInput">ماذا يحدث في عالمك اليوم؟</button>
+        <button class="create-post-btn" id="createPostButton" aria-label="إنشاء منشور"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <div class="post-tools">
+        <button id="toolFeeling"><i class="fa-regular fa-face-smile"></i><span>شعور</span></button>
+        <button id="toolImage"><i class="fa-regular fa-image"></i><span>صورة</span></button>
+        <button id="toolVideo"><i class="fa-solid fa-video"></i><span>فيديو</span></button>
+        <button id="toolLink"><i class="fa-solid fa-link"></i><span>رابط</span></button>
+      </div>
+    </section>
+
+    <div class="friend-requests-banner" id="friendRequestsBanner" hidden>
+      <i class="fa-solid fa-user-plus"></i>
+      <span id="friendRequestsText"></span>
+      <button id="friendRequestsOpen">عرض</button>
+    </div>
+
+    <section id="feed"><div class="empty-feed">جارٍ تحميل المنشورات...</div></section>
+  </section>
+
+  <!-- ============ VIEW: الملف الشخصي ============ -->
+  <section class="main-content profile-page" data-view="profile" hidden>
+    <section class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <img id="profileAvatar" src="https://i.pravatar.cc/200?img=12" alt="">
+        <button class="avatar-edit-btn" id="avatarEditBtn" hidden><i class="fa-solid fa-camera"></i></button>
+        <input type="file" id="avatarInput" accept="image/*" hidden>
+      </div>
+      <h1 id="profileFullName">...</h1>
+      <span id="profileUsername" class="profile-username">@...</span>
+      <p id="profileBio" class="profile-bio"></p>
+
+      <div class="profile-stats">
+        <div><b id="statPosts">0</b><span>منشور</span></div>
+        <div><b id="statFriends">0</b><span>صديق</span></div>
+      </div>
+
+      <div id="profileActionRow" class="profile-action-row" hidden></div>
+    </section>
+
+    <section class="edit-card" id="editCard" hidden>
+      <div class="input-group">
+        <label for="editFullName">الاسم الكامل</label>
+        <div class="input-wrapper"><i class="fa-regular fa-user"></i><input type="text" id="editFullName" maxlength="80"></div>
+      </div>
+      <div class="input-group">
+        <label for="editUsername">اسم المستخدم</label>
+        <div class="input-wrapper"><i class="fa-solid fa-at"></i><input type="text" id="editUsername" maxlength="30" pattern="[A-Za-z0-9_]+"></div>
+      </div>
+      <div class="input-group">
+        <label for="editBio">نبذة عنك</label>
+        <div class="input-wrapper textarea-wrapper"><textarea id="editBio" maxlength="200" rows="3" placeholder="اكتب نبذة قصيرة عنك..."></textarea></div>
+      </div>
+      <button class="auth-submit" id="saveProfileBtn"><span>حفظ التعديلات</span><i class="fa-solid fa-check"></i></button>
+      <div id="editMessage" class="auth-message" hidden></div>
+    </section>
+
+    <section class="profile-posts">
+      <h3 id="profilePostsTitle">منشوراتي</h3>
+      <div id="profileFeed"><div class="empty-feed">جارٍ التحميل...</div></div>
+    </section>
+  </section>
+
+  <!-- ============ VIEW: الرسائل (قائمة المحادثات) ============ -->
+  <section class="main-content messages-page" data-view="messages" hidden>
+    <div id="conversationsList"><div class="empty-feed">جارٍ التحميل...</div></div>
+  </section>
+
+  <!-- ============ VIEW: محادثة ============ -->
+  <section class="chat-view" data-view="chat" hidden>
+    <main class="chat-messages" id="chatMessages">
+      <div class="empty-feed">جارٍ التحميل...</div>
+    </main>
+
+    <div class="chat-media-preview" id="mediaPreview" hidden>
+      <div class="media-preview-box">
+        <img id="mediaPreviewImg" hidden>
+        <video id="mediaPreviewVideo" hidden muted></video>
+        <button type="button" id="mediaPreviewRemove" aria-label="إزالة"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <form class="chat-input-bar" id="chatForm">
+      <input type="file" id="chatMediaInput" accept="image/*,video/*" hidden>
+      <button type="button" class="chat-attach-btn" id="chatAttachBtn" aria-label="إرفاق"><i class="fa-solid fa-paperclip"></i></button>
+      <input type="text" id="chatInput" placeholder="اكتب رسالة..." maxlength="2000" autocomplete="off">
+      <button type="submit" class="chat-send-btn" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </section>
+
 </main>
 
 <nav class="bottom-nav">
@@ -79,10 +178,10 @@
     <button class="drawer-close" id="drawerClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
   </div>
   <nav class="drawer-nav">
-    <a class="drawer-link" href="profile.html"><i class="fa-regular fa-user"></i><span>الملف الشخصي</span><i class="fa-solid fa-chevron-left arrow"></i></a>
+    <button class="drawer-link" data-drawer-nav="profile"><i class="fa-regular fa-user"></i><span>الملف الشخصي</span><i class="fa-solid fa-chevron-left arrow"></i></button>
     <button class="drawer-link" data-drawer="groups"><i class="fa-solid fa-users"></i><span>المجموعات</span><i class="fa-solid fa-chevron-left arrow"></i></button>
     <button class="drawer-link" data-drawer="notifications"><i class="fa-regular fa-bell"></i><span>الإشعارات</span><i class="fa-solid fa-chevron-left arrow"></i></button>
-    <a class="drawer-link" href="settings.html"><i class="fa-solid fa-gear"></i><span>الإعدادات</span><i class="fa-solid fa-chevron-left arrow"></i></a>
+    <button class="drawer-link" data-drawer="settings"><i class="fa-solid fa-gear"></i><span>الإعدادات</span><i class="fa-solid fa-chevron-left arrow"></i></button>
   </nav>
   <div class="drawer-footer">
     <button class="drawer-link logout" id="drawerLogout"><i class="fa-solid fa-right-from-bracket"></i><span>تسجيل الخروج</span></button>
@@ -115,7 +214,37 @@
   </div>
 </div>
 
+<!-- ===== Create Post Composer Modal ===== -->
+<div class="modal-overlay" id="composerModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>منشور جديد</h3>
+      <button class="drawer-close" id="composerClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="composer-body">
+      <textarea id="composerText" rows="4" placeholder="ماذا يحدث في عالمك اليوم؟" maxlength="2000"></textarea>
+      <div id="composerFeeling" class="composer-feeling" hidden></div>
+      <div id="composerMediaPreview" class="composer-media-preview" hidden>
+        <img id="composerImg" hidden>
+        <video id="composerVideo" hidden muted controls></video>
+        <button type="button" id="composerMediaRemove" aria-label="إزالة"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="file" id="composerImageInput" accept="image/*" hidden>
+      <input type="file" id="composerVideoInput" accept="video/*" hidden>
+      <div class="composer-tools">
+        <button type="button" id="composerFeelingBtn"><i class="fa-regular fa-face-smile"></i></button>
+        <button type="button" id="composerImageBtn"><i class="fa-regular fa-image"></i></button>
+        <button type="button" id="composerVideoBtn"><i class="fa-solid fa-video"></i></button>
+        <button type="button" id="composerLinkBtn"><i class="fa-solid fa-link"></i></button>
+      </div>
+      <div id="composerFeelingPicker" class="feeling-picker" hidden></div>
+      <button class="auth-submit" id="composerSubmit"><span>نشر</span><i class="fa-solid fa-paper-plane"></i></button>
+      <div id="composerMessage" class="auth-message" hidden></div>
+    </div>
+  </div>
 </div>
-<script src="script.js"></script>
+
+</div>
+<script src="app.js"></script>
 </body>
 </html>
