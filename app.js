@@ -14,6 +14,35 @@ let me = PlanetX.getUser();
 let activeCleanup = null; // دالة تنظيف تُستدعى قبل مغادرة أي واجهة (مثل إيقاف مؤقت المحادثة)
 
 /* ======================================================
+   دالة مساعدة لرفع الملفات إلى Cloudinary
+====================================================== */
+
+async function uploadFileToCloudinary(file) {
+  const token = PlanetX.getToken ? PlanetX.getToken() : localStorage.getItem("token");
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch("/api/upload", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    },
+    body: formData
+  });
+
+  const data = await response.json();
+
+  if (data.status === "success") {
+    return {
+      url: data.url,
+      resourceType: data.resourceType
+    };
+  } else {
+    throw new Error(data.message || "فشل رفع الملف");
+  }
+}
+
+/* ======================================================
    ROUTER
 ====================================================== */
 
@@ -280,7 +309,8 @@ const FEELINGS = [
   { emoji: "😴", label: "متعب" }, { emoji: "🙏", label: "ممتن" }
 ];
 
-let composerMedia = null; // { dataUrl, type }
+let composerFile = null; // الاحتفاظ بالملف لرفعه عند الإرسال
+let composerMediaPreviewType = null;
 let composerFeelingText = "";
 
 function renderFeelingPicker() {
@@ -303,7 +333,7 @@ function openComposer() {
   $("#composerImg").hidden = true; $("#composerImg").src = "";
   $("#composerVideo").hidden = true; $("#composerVideo").src = "";
   $("#composerMessage").hidden = true;
-  composerMedia = null; composerFeelingText = "";
+  composerFile = null; composerMediaPreviewType = null; composerFeelingText = "";
   $("#composerModal").classList.add("active");
   setTimeout(() => $("#composerText").focus(), 150);
 }
@@ -335,9 +365,10 @@ $("#composerImageInput")?.addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const dataUrl = await PlanetX.resizeImageFile(file, 1080, 0.85);
-    composerMedia = { dataUrl, type: "image" };
-    $("#composerImg").src = dataUrl; $("#composerImg").hidden = false;
+    composerFile = file;
+    composerMediaPreviewType = "image";
+    const objectUrl = URL.createObjectURL(file);
+    $("#composerImg").src = objectUrl; $("#composerImg").hidden = false;
     $("#composerVideo").hidden = true;
     $("#composerMediaPreview").hidden = false;
   } catch (err) { alert(err.message); }
@@ -347,16 +378,18 @@ $("#composerVideoInput")?.addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const dataUrl = await PlanetX.readVideoFile(file, 8 * 1024 * 1024);
-    composerMedia = { dataUrl, type: "video" };
-    $("#composerVideo").src = dataUrl; $("#composerVideo").hidden = false;
+    composerFile = file;
+    composerMediaPreviewType = "video";
+    const objectUrl = URL.createObjectURL(file);
+    $("#composerVideo").src = objectUrl; $("#composerVideo").hidden = false;
     $("#composerImg").hidden = true;
     $("#composerMediaPreview").hidden = false;
   } catch (err) { alert(err.message); }
   finally { e.target.value = ""; }
 });
 $("#composerMediaRemove")?.addEventListener("click", () => {
-  composerMedia = null;
+  composerFile = null;
+  composerMediaPreviewType = null;
   $("#composerMediaPreview").hidden = true;
   $("#composerImg").src = ""; $("#composerVideo").src = "";
 });
@@ -364,7 +397,7 @@ $("#composerMediaRemove")?.addEventListener("click", () => {
 $("#composerSubmit")?.addEventListener("click", async () => {
   let text = $("#composerText").value.trim();
   if (composerFeelingText) text = text ? text + "\n" + composerFeelingText : composerFeelingText;
-  if (!text && !composerMedia) {
+  if (!text && !composerFile) {
     $("#composerMessage").hidden = false; $("#composerMessage").className = "auth-message error";
     $("#composerMessage").textContent = "اكتب شيئًا أو أرفق صورة/فيديو أولاً.";
     return;
@@ -372,8 +405,18 @@ $("#composerSubmit")?.addEventListener("click", async () => {
   const btn = $("#composerSubmit");
   btn.disabled = true;
   try {
+    let media = null;
+    if (composerFile) {
+      const uploadResult = await uploadFileToCloudinary(composerFile);
+      if (uploadResult) {
+        media = {
+          dataUrl: uploadResult.url,
+          type: composerMediaPreviewType || (uploadResult.resourceType === "video" ? "video" : "image")
+        };
+      }
+    }
     const body = { text };
-    if (composerMedia) body.media = composerMedia;
+    if (media) body.media = media;
     await PlanetX.apiFetch("/api/posts", { method: "POST", body: JSON.stringify(body) });
     closeComposer();
     if (matchRoute(location.pathname).view === "home") loadFeed();
@@ -524,9 +567,11 @@ $("#avatarInput")?.addEventListener("change", async (e) => {
   if (!file) return;
   if (!file.type.startsWith("image/")) return alert("يرجى اختيار ملف صورة صالح.");
   try {
-    const dataUrl = await PlanetX.resizeImageFile(file);
-    $("#profileAvatar").src = dataUrl;
-    const res = await PlanetX.apiFetch("/api/avatar", { method: "PUT", body: JSON.stringify({ avatar: dataUrl }) });
+    const uploadResult = await uploadFileToCloudinary(file);
+    if (!uploadResult) return;
+    const avatarUrl = uploadResult.url;
+    $("#profileAvatar").src = avatarUrl;
+    const res = await PlanetX.apiFetch("/api/avatar", { method: "PUT", body: JSON.stringify({ avatar: avatarUrl }) });
     me = res.user; PlanetX.setUser(me); applyMeToUI();
   } catch (err) { alert("تعذر تحديث الصورة: " + err.message); }
   finally { e.target.value = ""; }
@@ -587,13 +632,13 @@ function chatBubbleHTML(m) {
 
 function initChat(otherId) {
   let lastRenderedCount = 0;
-  let pendingMedia = null;
+  let pendingFile = null;
+  let pendingMediaType = null;
 
   async function loadConversation(scroll = true) {
     const box = $("#chatMessages");
     try {
       const data = await PlanetX.apiFetch(`/api/messages/${otherId}`);
-      const otherUser = data.user || (data.messages[0] && (data.messages[0].senderId === otherId ? null : null));
       if (data.user) {
         $("#chatAvatar").src = data.user.avatar || "https://i.pravatar.cc/100?img=1";
         $("#chatName").textContent = data.user.fullName;
@@ -610,7 +655,6 @@ function initChat(otherId) {
     }
   }
 
-  // جلب اسم/صورة الطرف الآخر فورًا من نتيجة البحث المخزنة مؤقتًا أو من /api/users/:id
   PlanetX.apiFetch(`/api/users/${otherId}`).then(d => {
     $("#chatAvatar").src = d.user.avatar || "https://i.pravatar.cc/100?img=1";
     $("#chatName").textContent = d.user.fullName;
@@ -625,36 +669,46 @@ function initChat(otherId) {
     const file = e.target.files[0];
     if (!file) return;
     try {
+      pendingFile = file;
+      const objectUrl = URL.createObjectURL(file);
       if (file.type.startsWith("image/")) {
-        const dataUrl = await PlanetX.resizeImageFile(file, 1280, 0.85);
-        pendingMedia = { dataUrl, type: "image" };
-        previewImg.src = dataUrl; previewImg.hidden = false; previewVideo.hidden = true;
+        pendingMediaType = "image";
+        previewImg.src = objectUrl; previewImg.hidden = false; previewVideo.hidden = true;
       } else if (file.type.startsWith("video/")) {
-        const dataUrl = await PlanetX.readVideoFile(file, 8 * 1024 * 1024);
-        pendingMedia = { dataUrl, type: "video" };
-        previewVideo.src = dataUrl; previewVideo.hidden = false; previewImg.hidden = true;
+        pendingMediaType = "video";
+        previewVideo.src = objectUrl; previewVideo.hidden = false; previewImg.hidden = true;
       } else { alert("يرجى اختيار ملف صورة أو فيديو فقط."); return; }
       mediaPreview.hidden = false;
     } catch (err) { alert(err.message); }
     finally { e.target.value = ""; }
   }
   function removeMediaHandler() {
-    pendingMedia = null; mediaPreview.hidden = true; previewImg.src = ""; previewVideo.src = "";
+    pendingFile = null; pendingMediaType = null; mediaPreview.hidden = true; previewImg.src = ""; previewVideo.src = "";
   }
   async function submitHandler(e) {
     e.preventDefault();
     const input = $("#chatInput");
     const text = input.value.trim();
-    if (!text && !pendingMedia) return;
+    if (!text && !pendingFile) return;
     input.disabled = true;
     const submitBtn = $(".chat-send-btn");
     submitBtn.disabled = true;
     try {
+      let media = null;
+      if (pendingFile) {
+        const uploadResult = await uploadFileToCloudinary(pendingFile);
+        if (uploadResult) {
+          media = {
+            dataUrl: uploadResult.url,
+            type: pendingMediaType || (uploadResult.resourceType === "video" ? "video" : "image")
+          };
+        }
+      }
       const body = { text };
-      if (pendingMedia) body.media = pendingMedia;
+      if (media) body.media = media;
       await PlanetX.apiFetch(`/api/messages/${otherId}`, { method: "POST", body: JSON.stringify(body) });
       input.value = "";
-      pendingMedia = null; mediaPreview.hidden = true; previewImg.src = ""; previewVideo.src = "";
+      pendingFile = null; pendingMediaType = null; mediaPreview.hidden = true; previewImg.src = ""; previewVideo.src = "";
       await loadConversation();
     } catch (err) { alert(err.message); }
     finally { input.disabled = false; submitBtn.disabled = false; input.focus(); }
